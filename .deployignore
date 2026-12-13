@@ -10,3 +10,4 @@ api/config.example.php
 api/config.php
 dist/
 node_modules/
+docs/

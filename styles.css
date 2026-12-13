@@ -171,6 +171,8 @@ p { color: var(--ink-soft); text-wrap: pretty; }
 .photo-frame { overflow: hidden; border-radius: var(--arch); aspect-ratio: 4 / 5; background: var(--tint); max-width: 520px; width: 100%; }
 .photo-frame img { width: 100%; height: 115%; object-fit: cover; }
 .photo-frame.team img { object-position: center 30%; }
+.form-photo { max-width: 340px; margin-top: 32px; }
+.form-photo img { height: 100%; }
 
 
 /* Closing call to action */
@@ -359,6 +361,15 @@ fieldset legend { margin-bottom: 12px; padding: 0; }
 .info-block.wide { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 72px); align-items: center; }
 .info-block.wide .partner-logo { height: 170px; margin: 0; }
 .info-block.wide p { max-width: 38em; }
+.cause-list { display: grid; gap: 24px; }
+.cause-list .info-block.wide { grid-template-columns: 200px minmax(0, 1fr); }
+.cause-list .info-block.wide > :first-child { justify-self: center; }
+.info-block .cause-when { margin-top: 0; font-size: 15px; font-weight: 600; color: var(--accent-deep); }
+.info-block .cause-when + h3 { margin-top: 6px; }
+.info-block .button-row { margin-top: 24px; }
+.cause-mark { width: 170px; height: 170px; display: grid; place-items: center; border-radius: 50%; background: var(--blush); color: var(--accent-deep); }
+.cause-mark svg { width: 76px; height: 76px; }
+@media (max-width: 640px) { .cause-list .info-block.wide { grid-template-columns: minmax(0, 1fr); } .cause-list .info-block.wide > :first-child { justify-self: start; } .cause-mark { width: 120px; height: 120px; } .cause-mark svg { width: 54px; height: 54px; } }
 @media (max-width: 640px) { .info-block.wide { grid-template-columns: minmax(0, 1fr); } .info-block.wide .partner-logo { height: 120px; } }
 /* SplitText masks clip at the line box; give descenders (g, j, p) and italic overhangs room without moving the layout. */
 .split-line-mask { padding: 0 .12em .2em; margin: 0 -.12em -.2em; }

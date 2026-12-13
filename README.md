@@ -8,12 +8,12 @@ Static website with one small PHP mail script, hosted on Enhance at zoetgebaar.b
 - `webshop.html`: the six articles grouped by mix (gewone snoepmix, then gelatinevrij), with a Flip-animated filter and a local wishlist (“Mijn lijstje”).
 - `bestellen.html`: order page reached from the wishlist (`noindex, nofollow`). It sends the order by e-mail; there is no online payment and no delivery, only pickup.
 - `bedrijven.html`: offer for companies with a request form (quantity, size, mix, ribbon colour, optional logo upload).
-- `goed-doel.html`: the De Warmste Week campaign (1 to 31 December).
+- `goed-doel.html`: the two charities: De Warmste Week (1 to 31 December, with a donate button) and from January Kom op tegen Kanker, with the team's personal reason.
 - `over-ons.html`: team and story.
 
 ## Forms
 
-Both forms post to `api/send.php`, which mails them to info@zoetgebaar.be over SMTP with PHPMailer 7.2 (vendored in `api/lib/PHPMailer`). The order form sends only product IDs and quantities; the script recalculates names, weights and totals from `data/content.json`. The business form posts multipart data with an optional logo (PNG, JPG, SVG or PDF, max 5 MB, checked by content type). Without JavaScript the business form still works and redirects to `bedrijven.html?verzonden=1`. Protection: a hidden honeypot field (`website`), strict validation and a limit of 5 submissions per IP address per 10 minutes. The reply address of each mail is the customer, so the team can answer directly.
+Both forms post to `api/send.php`, which mails them to info@zoetgebaar.be over SMTP with PHPMailer 7.2 (vendored in `api/lib/PHPMailer`). The order form sends only product IDs and quantities; the script recalculates names, weights and totals from `data/content.json`. The business form posts multipart data with an optional logo (PNG, JPG, SVG or PDF, max 5 MB, checked by content type). Without JavaScript the business form still works and redirects to `bedrijven.html?verzonden=1`. Protection: a hidden honeypot field (`website`), strict validation and a limit of 5 submissions per IP address per 10 minutes. The reply address of each mail is the customer, so the team can answer directly. Every submission gets a reference (`ZG-yymmdd-XXXX` for orders, `ZGB-…` for business requests) in the subject, so it is easy to find back in the mailbox. After the team mail has gone out, the customer automatically receives a confirmation with the same reference and overview (without phone number); if that confirmation fails, it is only logged.
 
 SMTP settings live in `api/config.php` (see `api/config.example.php`). That file is never committed; the deploy workflow writes it from GitHub secrets.
 
@@ -43,18 +43,19 @@ Repository secrets (Settings, Secrets and variables, Actions):
 | `SMTP_HOST` | mail server of info@zoetgebaar.be |
 | `SMTP_PORT` / `SMTP_SECURE` | optional, default 465 / `ssl` (use 587 / `tls` for STARTTLS) |
 | `SMTP_USER` / `SMTP_PASSWORD` | login of the mailbox |
-| `MAIL_TO` | optional, default info@zoetgebaar.be |
+| `MAIL_TO` | optional, default info@zoetgebaar.be; a comma separated list sends the team mail to several addresses (for example the team's private mailboxes) |
 
 Without the SMTP secrets the site is still deployed; the forms then answer that they are not set up yet.
 
 ## Motion
 
-`motion.js` uses GSAP 3.15 (vendored in `assets/vendor`: core, ScrollTrigger, SplitText, Flip). Headings rise line by line (`data-split`), blocks fade up (`data-reveal`), images open like a curtain (`data-clip`) with light parallax (`data-parallax`), the marquee follows the scroll speed and direction, and buttons lean towards the pointer. An inline script in `<head>` only adds `.has-motion` when the visitor does not prefer reduced motion and removes it again if GSAP does not start, so content is never stuck hidden.
+`motion.js` uses GSAP 3.15 (vendored in `assets/vendor`: core, ScrollTrigger, SplitText, Flip). Headings rise line by line (`data-split`), blocks fade up (`data-reveal`), images open like a curtain (`data-clip`) with light parallax (`data-parallax`), the marquee runs at a calm, constant pace, and buttons lean towards the pointer. An inline script in `<head>` only adds `.has-motion` when the visitor does not prefer reduced motion and removes it again if GSAP does not start, so content is never stuck hidden.
 
 ## Assets
 
 - `assets/logo.jpg` and `favicon.png`: the ZG logo.
 - `assets/doosje-kerst.jpg` (klein), `assets/doosje-zwart.jpg` (middelgroot), `assets/doosje-roze.jpg` (groot): product photos. Both mixes of a size share the photo.
+- `assets/doosje-jouw-logo.jpg`: box with a “Jouw logo” label, used for the business offer.
 - `assets/team.jpg` and `assets/team-aelis.jpg`, `assets/team-aylien.jpg`, `assets/team-shaunie.jpg`: team photos.
 
 Local HTML links and script/style URLs carry a release version (`?v=…`). Bump it across all HTML files and `tests/` when releasing.

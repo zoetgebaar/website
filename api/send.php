@@ -245,9 +245,12 @@ try {
     }
     $logo = $type === 'bedrijf' ? uploadedLogo() : null;
     $replyName = $rows[0][1];
+    // A short reference ties the team mail and the customer's confirmation together,
+    // so an order is easy to find back in the mailbox.
+    $reference = ($type === 'bestelling' ? 'ZG-' : 'ZGB-') . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
     $subject = $type === 'bestelling'
-        ? 'Nieuwe bestelling van ' . $replyName
-        : 'Nieuwe aanvraag van ' . $rows[0][1];
+        ? 'Nieuwe bestelling ' . $reference . ' van ' . $replyName
+        : 'Nieuwe aanvraag ' . $reference . ' van ' . $rows[0][1];
 } catch (FormError $error) {
     respond(false, $error->getMessage(), 422, $wantsJson);
 } catch (Throwable $error) {
@@ -255,16 +258,24 @@ try {
     respond(false, 'Er ging iets mis. Mail ons via info@zoetgebaar.be.', 500, $wantsJson);
 }
 
-$html = '<table cellpadding="8" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">';
-$text = '';
-foreach ($rows as [$label, $value]) {
-    $html .= '<tr><th align="left" valign="top" style="border-bottom:1px solid #e2d2bd">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
-        . '</th><td style="border-bottom:1px solid #e2d2bd">' . nl2br(htmlspecialchars($value, ENT_QUOTES, 'UTF-8')) . '</td></tr>';
-    $text .= $label . ":\n" . $value . "\n\n";
-}
-$html .= '</table>';
+array_unshift($rows, ['Referentie', $reference]);
 
-try {
+/** @param array<int, array{0: string, 1: string}> $rows */
+function mailTable(array $rows): array
+{
+    $html = '<table cellpadding="8" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">';
+    $text = '';
+    foreach ($rows as [$label, $value]) {
+        $html .= '<tr><th align="left" valign="top" style="border-bottom:1px solid #e2d2bd">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
+            . '</th><td style="border-bottom:1px solid #e2d2bd">' . nl2br(htmlspecialchars($value, ENT_QUOTES, 'UTF-8')) . '</td></tr>';
+        $text .= $label . ":\n" . $value . "\n\n";
+    }
+    return [$html . '</table>', $text];
+}
+
+/** @param array<string, mixed> $config */
+function mailer(array $config): PHPMailer
+{
     $mail = new PHPMailer(true);
     $mail->isSMTP();
     $mail->Host = (string) $config['smtp_host'];
@@ -282,11 +293,29 @@ try {
         $mail->SMTPAutoTLS = false;
     }
     $mail->CharSet = PHPMailer::CHARSET_UTF8;
-    $mail->setFrom((string) ($config['from'] ?? $config['smtp_user']), 'Website Zoet Gebaar');
-    $mail->addAddress((string) ($config['to'] ?? 'info@zoetgebaar.be'));
+    $mail->isHTML(true);
+    return $mail;
+}
+
+/** @return string[] One or more team addresses; "to" may hold a comma separated list. */
+function teamAddresses(array $config): array
+{
+    $list = array_filter(array_map('trim', explode(',', (string) ($config['to'] ?? ''))), static fn($a) => filter_var($a, FILTER_VALIDATE_EMAIL) !== false);
+    return $list ? array_values($list) : ['info@zoetgebaar.be'];
+}
+
+$from = (string) ($config['from'] ?? $config['smtp_user']);
+$team = teamAddresses($config);
+[$html, $text] = mailTable($rows);
+
+try {
+    $mail = mailer($config);
+    $mail->setFrom($from, 'Website Zoet Gebaar');
+    foreach ($team as $address) {
+        $mail->addAddress($address);
+    }
     $mail->addReplyTo($email, $replyName);
     $mail->Subject = $subject;
-    $mail->isHTML(true);
     $mail->Body = $html;
     $mail->AltBody = $text;
     if ($logo !== null) {
@@ -296,6 +325,35 @@ try {
 } catch (MailException $error) {
     error_log('Zoet Gebaar SMTP: ' . $error->getMessage());
     respond(false, 'Versturen lukte niet. Probeer het opnieuw of mail ons via info@zoetgebaar.be.', 502, $wantsJson);
+}
+
+// Confirmation for the customer. The team already has the order, so a failure here
+// is only logged and never shown as a failed order.
+$customerRows = array_values(array_filter($rows, static fn($row) => !in_array($row[0], ['Mailadres', 'Telefoon'], true)));
+[$customerTable, $customerText] = mailTable($customerRows);
+$greetingName = $type === 'bestelling' ? $replyName : $rows[2][1];
+$intro = $type === 'bestelling'
+    ? 'Bedankt voor je bestelling bij Zoet Gebaar. We hebben ze goed ontvangen. Binnenkort sturen we je een mail om af te spreken waar en wanneer je je doosjes afhaalt en hoe je betaalt.'
+    : 'Bedankt voor je aanvraag bij Zoet Gebaar. We hebben ze goed ontvangen en nemen snel contact met je op met een voorstel op maat.';
+$outro = 'Wil je iets wijzigen? Antwoord gewoon op deze mail en vermeld je referentie ' . $reference . '.';
+$sign = "Lieve groeten,\nAylien, Shaunie en Aelis\nZoet Gebaar, waar zoet een gebaar wordt.";
+$esc = static fn(string $v): string => nl2br(htmlspecialchars($v, ENT_QUOTES, 'UTF-8'));
+
+try {
+    $confirm = mailer($config);
+    $confirm->setFrom($from, 'Zoet Gebaar');
+    $confirm->addAddress($email, $greetingName);
+    $confirm->addReplyTo($team[0], 'Zoet Gebaar');
+    $confirm->Subject = ($type === 'bestelling' ? 'Je bestelling bij Zoet Gebaar' : 'Je aanvraag bij Zoet Gebaar') . ' (' . $reference . ')';
+    $confirm->Body = '<div style="font-family:Arial,sans-serif;font-size:15px;color:#3b2b20;line-height:1.5">'
+        . '<p>Hallo ' . $esc($greetingName) . ',</p><p>' . $esc($intro) . '</p>'
+        . $customerTable
+        . '<p>' . $esc($outro) . '</p><p>' . $esc($sign) . '</p>'
+        . '<p style="font-size:13px;color:#66513f"><a href="https://zoetgebaar.be" style="color:#7a5830">zoetgebaar.be</a></p></div>';
+    $confirm->AltBody = 'Hallo ' . $greetingName . ",\n\n" . $intro . "\n\n" . $customerText . $outro . "\n\n" . $sign . "\nhttps://zoetgebaar.be\n";
+    $confirm->send();
+} catch (MailException $error) {
+    error_log('Zoet Gebaar bevestiging: ' . $error->getMessage());
 }
 
 respond(true, 'Bedankt, we hebben alles goed ontvangen.', 200, $wantsJson, $back);
