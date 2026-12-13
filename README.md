@@ -4,7 +4,7 @@ Static website with one small PHP mail script, hosted on Enhance at zoetgebaar.b
 
 ## Pages
 
-- `index.html`: home with the three box sizes, the seasons, the agenda (`#agenda`), the charity campaign, the business offer and the team.
+- `index.html`: home with the three box sizes, the seasons, the agenda (`#agenda`, read from `data/agenda.csv` by `agenda.js` and checked by `tests/agenda.test.cjs`), the charity campaign, the business offer and the team.
 - `webshop.html`: the six articles grouped by mix (gewone snoepmix, then gelatinevrij), with a Flip-animated filter and a local wishlist (“Mijn lijstje”).
 - `bestellen.html`: order page reached from the wishlist (`noindex, nofollow`). It sends the order by e-mail; there is no online payment and no delivery, only pickup.
 - `bedrijven.html`: offer for companies with a request form (quantity, size, mix, ribbon colour, optional logo upload).
@@ -62,26 +62,19 @@ Local HTML links and script/style URLs carry a release version (`?v=…`). Bump 
 
 ## Voor het team: de agenda aanpassen
 
-De agenda op de startpagina toont automatisch alleen de komende verkoopmomenten. Er zijn twee manieren om hem bij te werken.
+De agenda op de startpagina toont automatisch alleen de komende verkoopmomenten. Ze staat in `data/agenda.csv`.
 
-**Google Sheet (aangeraden, geen code nodig)**
+1. Open `data/agenda.csv` op GitHub en klik op het potloodje ("Edit this file").
+2. Voeg per verkoopmoment één regel toe onder de eerste regel. Laat die eerste regel staan:
 
-1. Maak een Google Sheet met in de eerste rij precies deze kolommen: `datum`, `einddatum`, `uur`, `wat`, `waar`.
-2. Vul per rij een verkoopmoment in. Datum als `5/12/2026` of `2026-12-05`. `einddatum` en `uur` mag je leeg laten.
-3. Kies Bestand, Delen, Publiceren op internet. Kies het tabblad en het formaat “Door komma's gescheiden waarden (.csv)” en klik op Publiceren.
-4. Plak de link die je krijgt één keer in `data/agenda.json` bij `googleSheetCsv`.
+   ```
+   datum,einddatum,uur,wat,waar
+   14/12/2026,,10 tot 17 uur,Kerstmarkt,"Wintercircus, Gent"
+   19/12/2026,20/12/2026,,Weekendmarkt,Kortrijk
+   ```
 
-Daarna pas je alleen nog de Sheet aan. De website toont de wijzigingen binnen enkele minuten.
+   - Datum als `14/12/2026`. `einddatum` en `uur` mag je leeg laten, maar laat de komma's staan.
+   - Staat er een komma in je tekst, zet die tekst dan tussen "aanhalingstekens".
+3. Klik op "Commit changes". De website toont de wijziging binnen enkele minuten.
 
-**Zonder Google Sheet**
-
-Pas `data/agenda.json` aan via GitHub (potloodje “Edit this file”):
-
-```json
-{
-  "googleSheetCsv": "",
-  "events": [
-    {"datum": "2026-12-05", "uur": "10:00 tot 17:00", "wat": "Kerstmarkt", "waar": "Markt, Brugge"}
-  ]
-}
-```
+Voorbije momenten verdwijnen vanzelf van de site; je mag ze laten staan of wissen. Is het bestand fout, dan stopt de test in de deploy en blijft de vorige agenda online. Onder Actions zie je dan een rood kruis met de regel die niet klopt.

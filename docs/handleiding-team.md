@@ -25,25 +25,25 @@ Een bedrijf krijgt na het versturen van een aanvraag ook een automatische ontvan
 
 ## 3. De agenda aanpassen
 
-De agenda op de startpagina (onder "Waar vind je ons?") toont alleen de komende verkoopmomenten. Momenten die voorbij zijn, verdwijnen vanzelf.
+De agenda op de startpagina (onder "Waar vind je ons?") toont alleen de komende verkoopmomenten. Momenten die voorbij zijn, verdwijnen vanzelf. Je past de agenda zelf aan op GitHub, met het account zoetgebaar.
 
-**Eenmalig instellen**
+1. Ga naar https://github.com/zoetgebaar/website/blob/main/data/agenda.csv en klik rechtsboven op het potloodje.
+2. Laat de eerste regel staan. Zet daaronder één regel per verkoopmoment, bijvoorbeeld:
 
-1. Maak een Google Sheet. Zet in de eerste rij precies deze vijf kolomnamen: `datum`, `einddatum`, `uur`, `wat`, `waar`.
-2. Kies in Google Sheets: Bestand, Delen, Publiceren op internet. Kies het tabblad en als formaat "Door komma's gescheiden waarden (.csv)". Klik op Publiceren.
-3. Stuur de link die je krijgt naar Rune. Hij koppelt de Sheet één keer aan de website.
+   ```
+   datum,einddatum,uur,wat,waar
+   14/12/2026,,10 tot 17 uur,Kerstmarkt,"Wintercircus, Gent"
+   19/12/2026,20/12/2026,,Weekendmarkt,Kortrijk
+   ```
 
-**Daarna**
+3. Klik op **Commit changes** en nog eens op **Commit changes**. Binnen enkele minuten staat het op de website.
 
-Vul per verkoopmoment een rij in, bijvoorbeeld:
+Goed om te weten:
 
-| datum | einddatum | uur | wat | waar |
-| --- | --- | --- | --- | --- |
-| 14/12/2026 | | 10 tot 17 uur | Kerstmarkt | Wintercircus, Gent |
-| 19/12/2026 | 20/12/2026 | | Weekendmarkt | Kortrijk |
-
-- `einddatum` en `uur` mag je leeg laten.
-- De website toont je wijzigingen binnen enkele minuten. Je hoeft verder niets te doen.
+- Schrijf een datum als `14/12/2026`.
+- `einddatum` (voor een moment van meerdere dagen) en `uur` mag je leeg laten. Laat de komma's wel staan, zoals in het voorbeeld.
+- Staat er een komma in je tekst, zoals "Wintercircus, Gent", zet die tekst dan tussen "aanhalingstekens".
+- Klopt er iets niet in het bestand, dan gaat de wijziging niet online en blijft de vorige agenda staan. Onder **Actions** zie je dan een rood kruis. Klik erop: de melding zegt welke regel je moet nakijken.
 
 ## 4. Wat na 31 december?
 

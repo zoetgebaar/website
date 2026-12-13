@@ -1,35 +1,44 @@
-// Agenda: where to find Zoet Gebaar. The team edits a Google Sheet (published as CSV) or data/agenda.json.
-// Columns / fields: datum, einddatum (optioneel), uur, wat, waar. Past dates disappear automatically.
+// Agenda: where to find Zoet Gebaar. The team edits data/agenda.csv on GitHub; every change is
+// deployed automatically. Columns: datum, einddatum (optioneel), uur, wat, waar. A comma or a
+// semicolon (as Excel saves it in Belgium) both work. Past dates disappear automatically.
+// tests/agenda.test.cjs checks the file with the same functions, so a broken file never goes live.
 (() => {
-  const list = document.getElementById('agenda-list');
-  const empty = document.getElementById('agenda-empty');
-  if (!list || !empty) return;
+  const COLUMNS = ['datum', 'einddatum', 'uur', 'wat', 'waar'];
 
   function parseDate(value) {
     const text = String(value ?? '').trim();
-    let m = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-    m = text.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
-    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
-    return null;
+    let y, m, d, match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (match) [, y, m, d] = match.map(Number);
+    else if ((match = text.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/))) [, d, m, y] = match.map(Number);
+    else return null;
+    const date = new Date(y, m - 1, d);
+    return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? date : null;
   }
 
-  function parseCsv(text) {
+  /** Splits CSV text into rows of cells. Quotes allow a comma inside a cell ("Markt, Gent"). */
+  function csvRows(text) {
+    const source = String(text ?? '').replace(/^\uFEFF/, '');
+    const firstLine = source.split('\n', 1)[0];
+    const sep = firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
     const rows = [];
     let row = [], field = '', quoted = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i];
       if (quoted) {
-        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        if (c === '"' && source[i + 1] === '"') { field += '"'; i++; }
         else if (c === '"') quoted = false;
         else field += c;
       } else if (c === '"') quoted = true;
-      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === sep) { row.push(field); field = ''; }
       else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
       else if (c !== '\r') field += c;
     }
     if (field || row.length) { row.push(field); rows.push(row); }
-    const [head = [], ...body] = rows;
+    return rows.filter(cells => cells.some(cell => cell.trim() !== ''));
+  }
+
+  function parseCsv(text) {
+    const [head = [], ...body] = csvRows(text);
     const keys = head.map(h => h.trim().toLowerCase());
     return body.map(cells => Object.fromEntries(keys.map((k, i) => [k, (cells[i] ?? '').trim()])));
   }
@@ -74,16 +83,14 @@
     window.ZoetMotion?.reveal(list.children);
   }
 
-  fetch('data/agenda.json', {cache: 'no-cache'})
-    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-    .then(data => {
-      const fallback = Array.isArray(data.events) ? data.events : [];
-      const sheet = typeof data.googleSheetCsv === 'string' ? data.googleSheetCsv.trim() : '';
-      if (!/^https:\/\/docs\.google\.com\//.test(sheet)) return render(fallback);
-      return fetch(sheet, {cache: 'no-cache'})
-        .then(r => { if (!r.ok) throw new Error(); return r.text(); })
-        .then(text => render(parseCsv(text)))
-        .catch(() => render(fallback));
-    })
+  if (typeof window !== 'undefined') window.ZoetAgenda = {COLUMNS, parseDate, csvRows, parseCsv, normalise};
+
+  const list = typeof document !== 'undefined' ? document.getElementById('agenda-list') : null;
+  const empty = typeof document !== 'undefined' ? document.getElementById('agenda-empty') : null;
+  if (!list || !empty) return;
+
+  fetch('data/agenda.csv', {cache: 'no-cache'})
+    .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+    .then(text => render(parseCsv(text)))
     .catch(() => render([]));
 })();
