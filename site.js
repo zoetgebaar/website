@@ -39,6 +39,27 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
   }
 
+  // The announcement bar alternates between the two charities. It pauses while the
+  // visitor hovers or focuses it, and only the visible item can be reached by keyboard.
+  document.querySelectorAll?.('.announcement[data-rotate]').forEach(bar => {
+    const items = [...(bar.querySelectorAll?.('.announcement-item') ?? [])];
+    if (items.length < 2) return;
+    let current = 0, paused = false;
+    const show = index => items.forEach((item, i) => {
+      const active = i === index;
+      item.classList.toggle('is-active', active);
+      if (active) { item.removeAttribute('aria-hidden'); item.removeAttribute('tabindex'); }
+      else { item.setAttribute('aria-hidden', 'true'); item.setAttribute('tabindex', '-1'); }
+    });
+    ['mouseenter', 'focusin'].forEach(type => bar.addEventListener(type, () => { paused = true; }));
+    ['mouseleave', 'focusout'].forEach(type => bar.addEventListener(type, () => { paused = false; }));
+    setInterval(() => {
+      if (paused || document.hidden) return;
+      current = (current + 1) % items.length;
+      show(current);
+    }, 6000);
+  });
+
   // Partner logos only appear once their file has been added to assets/.
   document.querySelectorAll?.('img[data-optional-logo]').forEach(img => {
     const show = () => { if (img.naturalWidth) img.hidden = false; };

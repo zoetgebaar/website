@@ -24,7 +24,7 @@
   ready.then(data => {
     const byId = new Map(data.products.map(p => [p.id, p]));
     const set = (root, selector, value) => { const el = root.querySelector(selector); if (el) el.textContent = value; };
-    document.querySelectorAll('.announcement p').forEach(el => { el.textContent = data.announcement; });
+    document.querySelectorAll('.announcement [data-announcement]').forEach(el => { el.textContent = data.announcement; });
     const intro = document.querySelector('.hero .lede');
     if (intro) intro.textContent = data.intro;
     const note = document.querySelector('[data-shop-note]');
