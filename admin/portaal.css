@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap');
+
+/* Team portal: same warm tones as the website, kept plain. */
+:root { --bg: #f7f0e5; --paper: #fffaf3; --ink: #3b2b20; --ink-soft: #66513f; --accent: #9b7342; --accent-deep: #7a5830; --line: #e2d2bd; --line-strong: #c9b293; --rood: #9c3b2a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; }
+h1, h2, h3 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; margin: 0 0 12px; letter-spacing: -.01em; }
+h1 { font-size: 34px; } h2 { font-size: 28px; } h3 { font-size: 22px; margin: 2px 0 0; }
+p { margin: 0 0 16px; color: var(--ink-soft); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; max-width: 860px; margin: 0 auto; padding: 22px 20px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; line-height: 1.1; }
+.brand img { border-radius: 50%; }
+.brand small { display: block; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; color: var(--ink-soft); }
+.logout { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--ink-soft); }
+
+.page { max-width: 860px; margin: 0 auto; padding: 0 20px 64px; display: grid; gap: 24px; }
+.kaart { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: clamp(22px, 4vw, 36px); }
+.login { max-width: 440px; width: 100%; margin: 6vh auto 0; }
+
+label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+.optioneel { font-weight: 400; color: var(--ink-soft); }
+input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; }
+.login input { margin-bottom: 18px; }
+.moment-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+.breed { grid-column: 1 / -1; }
+.acties { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 100px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-gevaar { color: var(--rood); border-color: var(--rood); }
+.btn-gevaar:hover { background: var(--rood); border-color: var(--rood); color: #fff; }
+.login .btn { width: 100%; }
+
+.melding { margin: 0; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); }
+.melding-ok { border-color: #8aa66a; background: #f1f5e8; }
+.melding-fout { border-color: var(--rood); background: #fbecea; }
+
+.momenten { list-style: none; margin: 0; padding: 0; }
+.momenten li { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--line); }
+.momenten li > div:first-child { flex: 1 1 320px; }
+.momenten p { margin: 0; }
+.wanneer { font-size: 15px; font-weight: 600; color: var(--accent-deep); }
+.waar { margin-top: 2px; }
+.door { margin-top: 6px; font-size: 13px; }
+.knoppen { display: flex; flex-wrap: wrap; gap: 10px; }
+.voorbij { opacity: .55; }
+.label { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 100px; background: var(--line); color: var(--ink); font-size: 12px; font-weight: 600; }
+
+@media (max-width: 560px) {
+  .moment-form { grid-template-columns: 1fr; }
+  .knoppen .btn { min-height: 44px; padding: 0 18px; }
+}

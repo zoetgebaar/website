@@ -26,7 +26,9 @@ jobs:
         run: node --test tests/*.test.cjs
 
       - name: PHP controleren
-        run: for f in api/*.php; do php -l "$f"; done
+        run: |
+          for f in api/*.php admin/*.php; do php -l "$f"; done
+          php tests/portaal.test.php
 
       - name: Websitebestanden klaarzetten
         run: |
@@ -59,6 +61,31 @@ jobs:
             file_put_contents("dist/api/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");
           '
 
+      - name: Accounts voor het teamportaal schrijven
+        env:
+          PORTAAL_ACCOUNTS: ${{ secrets.PORTAAL_ACCOUNTS }}
+        run: |
+          if [ -z "$PORTAAL_ACCOUNTS" ]; then
+            echo "::warning::Het secret PORTAAL_ACCOUNTS ontbreekt. Het teamportaal op /admin toont dat het nog niet ingesteld is."
+            exit 0
+          fi
+          php -r '
+            $accounts = [];
+            foreach (preg_split("/\R/", (string) getenv("PORTAAL_ACCOUNTS")) as $n => $line) {
+              if (trim($line) === "") continue;
+              $parts = explode(":", $line, 2);
+              $name = trim($parts[0]);
+              $password = trim($parts[1] ?? "");
+              if (!preg_match("/^[\p{L} -]{2,30}$/u", $name) || strlen($password) < 10) {
+                fwrite(STDERR, "::error::PORTAAL_ACCOUNTS regel " . ($n + 1) . ": schrijf naam:wachtwoord, met een wachtwoord van minstens 10 tekens.\n");
+                exit(1);
+              }
+              $accounts[mb_strtolower($name)] = ["naam" => $name, "hash" => password_hash($password, PASSWORD_DEFAULT)];
+            }
+            file_put_contents("dist/api/portaal-accounts.php", "<?php\nreturn " . var_export($accounts, true) . ";\n");
+            echo count($accounts) . " account(s) klaargezet.\n";
+          '
+
       - name: Uploaden naar Enhance (SFTP)
         env:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
@@ -77,5 +104,5 @@ jobs:
             set net:max-retries 2
             set net:timeout 30
             open --env-password -u '$SFTP_USER' -p '${SFTP_PORT:-22}' 'sftp://$SFTP_HOST'
-            mirror --reverse --delete --verbose=1 --exclude-glob .well-known/ --exclude-glob .user.ini --exclude-glob cgi-bin/ dist/ '${SFTP_PATH:-public_html}'
+            mirror --reverse --delete --verbose=1 --exclude-glob .well-known/ --exclude-glob portaal-data/ --exclude-glob .user.ini --exclude-glob cgi-bin/ dist/ '${SFTP_PATH:-public_html}'
           "

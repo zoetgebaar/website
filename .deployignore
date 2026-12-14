@@ -11,3 +11,5 @@ api/config.php
 dist/
 node_modules/
 docs/
+api/portaal-accounts.php
+portaal-data/

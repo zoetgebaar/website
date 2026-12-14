@@ -25,9 +25,23 @@ Een bedrijf krijgt na het versturen van een aanvraag ook een automatische ontvan
 
 ## 3. De agenda aanpassen
 
-De agenda op de startpagina (onder "Waar vind je ons?") toont alleen de komende verkoopmomenten. Momenten die voorbij zijn, verdwijnen vanzelf. Je past de agenda zelf aan op GitHub, met het account zoetgebaar.
+De agenda op de startpagina (onder "Waar vind je ons?") toont alleen de komende verkoopmomenten. Momenten die voorbij zijn, verdwijnen vanzelf. Zijn er meer dan drie, dan zie je er drie en een vervaagd vierde met een pijltje erop. Met dat pijltje klap je de rest open of dicht.
 
-1. Ga naar https://github.com/zoetgebaar/website/blob/main/data/agenda.csv en klik rechtsboven op het potloodje.
+### Via het teamportaal (de gewone manier)
+
+1. Ga naar https://zoetgebaar.be/admin en log in met je voornaam en je eigen wachtwoord. Dat wachtwoord krijg je van Rune. Deel het met niemand.
+2. Vul bij **Nieuw verkoopmoment** de datum in en wat er te doen is. "Tot en met", "Waar" en "Uur" zijn optioneel.
+3. Klik op **In de agenda zetten**. Het moment staat meteen op de website.
+
+Onder **In de agenda** zie je alles wat erin staat, met wie het laatst iets aanpaste. Met **Aanpassen** en **Verwijderen** wijzig je een moment. Voorbije momenten blijven nog 30 dagen grijs in de lijst staan en verdwijnen daarna vanzelf.
+
+Na acht mislukte inlogpogingen blokkeert het portaal een kwartier. Wachtwoord vergeten? Vraag Rune om een nieuw.
+
+### Via GitHub (reserve)
+
+Het portaal is de makkelijkste manier. Momenten in het bestand https://github.com/zoetgebaar/website/blob/main/data/agenda.csv verschijnen ook op de website. Dat bestand pas je aan met het account zoetgebaar:
+
+1. Klik rechtsboven op het potloodje.
 2. Laat de eerste regel staan. Zet daaronder één regel per verkoopmoment, bijvoorbeeld:
 
    ```

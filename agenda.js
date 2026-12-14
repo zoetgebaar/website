@@ -1,9 +1,13 @@
-// Agenda: where to find Zoet Gebaar. The team edits data/agenda.csv on GitHub; every change is
-// deployed automatically. Columns: datum, einddatum (optioneel), uur, wat, waar. A comma or a
-// semicolon (as Excel saves it in Belgium) both work. Past dates disappear automatically.
-// tests/agenda.test.cjs checks the file with the same functions, so a broken file never goes live.
+// Agenda: where to find Zoet Gebaar. Two sources are combined:
+// - api/agenda.php: the moments the team enters in the portal at /admin (the usual way);
+// - data/agenda.csv on GitHub, with the columns datum, einddatum (optioneel), uur, wat, waar.
+//   A comma or a semicolon (as Excel saves it in Belgium) both work. tests/agenda.test.cjs checks
+//   the file with the same functions, so a broken file never goes live.
+// Past dates disappear automatically. With more than three moments, the list shows three, fades the
+// fourth and puts an arrow on it to fold the rest open or closed.
 (() => {
   const COLUMNS = ['datum', 'einddatum', 'uur', 'wat', 'waar'];
+  const SHOWN = 3;
 
   function parseDate(value) {
     const text = String(value ?? '').trim();
@@ -54,9 +58,10 @@
 
   function render(events) {
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const upcoming = events.map(normalise).filter(e => e && e.end >= today).sort((a, b) => a.start - b.start).slice(0, 8);
+    const upcoming = events.map(normalise).filter(e => e && e.end >= today).sort((a, b) => a.start - b.start)
+      .filter((e, i, all) => !all.slice(0, i).some(o => +o.start === +e.start && o.title === e.title && o.place === e.place));
     list.replaceChildren();
-    if (!upcoming.length) { list.hidden = true; empty.hidden = false; return; }
+    if (!upcoming.length) { list.hidden = true; empty.hidden = false; toggle.hidden = true; return; }
     const day = new Intl.DateTimeFormat('nl-BE', {day: 'numeric'});
     const month = new Intl.DateTimeFormat('nl-BE', {month: 'long'});
     const weekday = new Intl.DateTimeFormat('nl-BE', {weekday: 'long'});
@@ -80,17 +85,51 @@
       list.append(li);
     }
     list.hidden = false; empty.hidden = true;
-    window.ZoetMotion?.reveal(list.children);
+    toggle.hidden = upcoming.length <= SHOWN;
+    fold(upcoming.length > SHOWN);
+    window.ZoetMotion?.reveal([...list.children].slice(0, SHOWN + 1));
+  }
+
+  /** Shows the first three moments and the faded fourth (folded), or all of them. */
+  function fold(folded) {
+    const items = [...list.children];
+    list.classList.toggle('is-folded', folded);
+    items.forEach((li, i) => {
+      li.hidden = folded && i > SHOWN;
+      li.classList.toggle('is-peek', folded && i === SHOWN);
+      if (folded && i === SHOWN) li.setAttribute('aria-hidden', 'true'); else li.removeAttribute('aria-hidden');
+    });
+    toggle.setAttribute('aria-expanded', String(!folded));
+    toggle.querySelector('.sr-only').textContent = folded ? `Toon alle ${items.length} verkoopmomenten` : 'Toon minder verkoopmomenten';
+    toggle.title = folded ? 'Toon alle verkoopmomenten' : 'Toon minder';
   }
 
   if (typeof window !== 'undefined') window.ZoetAgenda = {COLUMNS, parseDate, csvRows, parseCsv, normalise};
 
   const list = typeof document !== 'undefined' ? document.getElementById('agenda-list') : null;
   const empty = typeof document !== 'undefined' ? document.getElementById('agenda-empty') : null;
-  if (!list || !empty) return;
+  const toggle = typeof document !== 'undefined' ? document.getElementById('agenda-toggle') : null;
+  if (!list || !empty || !toggle) return;
 
-  fetch('data/agenda.csv', {cache: 'no-cache'})
-    .then(r => { if (!r.ok) throw new Error(); return r.text(); })
-    .then(text => render(parseCsv(text)))
-    .catch(() => render([]));
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    fold(!open);
+    if (open) window.ZoetMotion?.reveal([...list.children].slice(SHOWN + 1));
+    else if (list.getBoundingClientRect().top < 0) list.scrollIntoView({block: 'start'});
+    window.ScrollTrigger?.refresh();
+  });
+  // A click on the faded fourth moment opens the list too.
+  list.addEventListener('click', event => {
+    if (list.classList.contains('is-folded') && event.target.closest('.is-peek')) toggle.click();
+  });
+
+  const portal = fetch('api/agenda.php', {cache: 'no-cache', headers: {Accept: 'application/json'}})
+    .then(r => (r.ok ? r.json() : []))
+    .then(data => (Array.isArray(data) ? data : []))
+    .catch(() => []);
+  const csv = fetch('data/agenda.csv', {cache: 'no-cache'})
+    .then(r => (r.ok ? r.text() : ''))
+    .then(parseCsv)
+    .catch(() => []);
+  Promise.all([portal, csv]).then(([a, b]) => render([...a, ...b]));
 })();

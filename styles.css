@@ -142,6 +142,17 @@ p { color: var(--ink-soft); text-wrap: pretty; }
 .agenda-item h3 { font-size: clamp(24px, 2.2vw, 30px); }
 .agenda-item .agenda-place { margin-top: 6px; font-size: 16px; }
 .agenda-time { font-size: 16px; color: var(--ink); text-align: right; }
+.agenda-wrap { position: relative; }
+.agenda-list.is-folded { border-bottom-color: transparent; }
+.agenda-item[hidden] { display: none; }
+.agenda-item.is-peek { cursor: pointer; -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / .5), transparent 92%); mask-image: linear-gradient(to bottom, rgb(0 0 0 / .5), transparent 92%); }
+.agenda-item.is-peek:hover { background: none; }
+.agenda-toggle { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 28px auto 0; padding: 0; border: 1px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease); }
+.agenda-toggle:hover { background: var(--ink); color: var(--paper); }
+.agenda-toggle[hidden] { display: none; }
+.agenda-toggle svg { transition: transform .4s var(--ease); }
+.agenda-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.agenda-list.is-folded + .agenda-toggle { position: absolute; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); box-shadow: 0 6px 18px rgb(59 43 32 / .12); }
 .agenda-empty { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(28px, 4vw, 48px); display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; justify-content: space-between; }
 .agenda-empty p { font-size: 19px; color: var(--ink); max-width: 30em; }
 

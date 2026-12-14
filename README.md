@@ -4,7 +4,7 @@ Static website with one small PHP mail script, hosted on Enhance at zoetgebaar.b
 
 ## Pages
 
-- `index.html`: home with the three box sizes, the seasons, the agenda (`#agenda`, read from `data/agenda.csv` by `agenda.js` and checked by `tests/agenda.test.cjs`), the charity campaign, the business offer and the team.
+- `index.html`: home with the three box sizes, the seasons, the agenda (`#agenda`, filled by `agenda.js` from the team portal feed `api/agenda.php` plus `data/agenda.csv`, which `tests/agenda.test.cjs` checks; more than three moments fold behind an arrow on the faded fourth), the charity campaign, the business offer and the team.
 - `webshop.html`: the six articles grouped by mix (gewone snoepmix, then gelatinevrij), with a Flip-animated filter and a local wishlist (“Mijn lijstje”).
 - `bestellen.html`: order page reached from the wishlist (`noindex, nofollow`). It sends the order by e-mail; there is no online payment and no delivery, only pickup.
 - `bedrijven.html`: offer for companies with a request form (quantity, size, mix, ribbon colour, optional logo upload).
@@ -30,7 +30,7 @@ Use HTTP rather than `file://`, as the site loads content with `fetch`. Tests co
 
 ## Deployment (Enhance)
 
-`.github/workflows/deploy.yml` runs on every push to `main` (and by hand under Actions). It runs the tests, checks the PHP, copies the site without the files listed in `.deployignore`, writes `api/config.php` and mirrors everything over SFTP to the web root. Files on the server that are no longer in the repo are removed, except `.well-known/`, `.user.ini` and `cgi-bin/`.
+`.github/workflows/deploy.yml` runs on every push to `main` (and by hand under Actions). It runs the tests, checks the PHP, copies the site without the files listed in `.deployignore`, writes `api/config.php` and `api/portaal-accounts.php` and mirrors everything over SFTP to the web root. Files on the server that are no longer in the repo are removed, except `.well-known/`, `portaal-data/` (the agenda from the team portal), `.user.ini` and `cgi-bin/`.
 
 Repository secrets (Settings, Secrets and variables, Actions):
 
@@ -44,6 +44,7 @@ Repository secrets (Settings, Secrets and variables, Actions):
 | `SMTP_PORT` / `SMTP_SECURE` | optional, default 465 / `ssl` (use 587 / `tls` for STARTTLS) |
 | `SMTP_USER` / `SMTP_PASSWORD` | login of the mailbox |
 | `MAIL_TO` | optional, default info@zoetgebaar.be; a comma separated list sends the team mail to several addresses (for example the team's private mailboxes) |
+| `PORTAAL_ACCOUNTS` | accounts for the team portal, one `Naam:wachtwoord` per line (see Teamportaal) |
 
 Without the SMTP secrets the site is still deployed; the forms then answer that they are not set up yet.
 
@@ -60,21 +61,20 @@ Without the SMTP secrets the site is still deployed; the forms then answer that 
 
 Local HTML links and script/style URLs carry a release version (`?v=…`). Bump it across all HTML files and `tests/` when releasing.
 
+## Teamportaal (`/admin`)
+
+`admin/index.php` is a small login portal where Aylien, Shaunie and Aelis manage the agenda. It stores the moments in `portaal-data/agenda.json` on the server (shared code in `api/agenda-store.php`, checked by `tests/portaal.test.php`). The deploy mirror excludes `portaal-data/`, so a deploy never overwrites or deletes what the team entered. Do not remove that `--exclude-glob` from the workflow.
+
+Accounts come from the GitHub secret `PORTAAL_ACCOUNTS`, one account per line:
+
+```
+Aylien:een-lang-wachtwoord
+Shaunie:een-ander-lang-wachtwoord
+Aelis:nog-een-ander-wachtwoord
+```
+
+The workflow hashes the passwords (bcrypt) into `api/portaal-accounts.php`, which is never committed. Passwords need at least 10 characters. To reset a password, change the secret and run the workflow again (Actions > Website naar Enhance > Run workflow). The portal sends `noindex`, uses a CSRF token on every form, a Strict session cookie that expires after 12 hours, and blocks an IP address for 15 minutes after 8 failed logins.
+
 ## Voor het team: de agenda aanpassen
 
-De agenda op de startpagina toont automatisch alleen de komende verkoopmomenten. Ze staat in `data/agenda.csv`.
-
-1. Open `data/agenda.csv` op GitHub en klik op het potloodje ("Edit this file").
-2. Voeg per verkoopmoment één regel toe onder de eerste regel. Laat die eerste regel staan:
-
-   ```
-   datum,einddatum,uur,wat,waar
-   14/12/2026,,10 tot 17 uur,Kerstmarkt,"Wintercircus, Gent"
-   19/12/2026,20/12/2026,,Weekendmarkt,Kortrijk
-   ```
-
-   - Datum als `14/12/2026`. `einddatum` en `uur` mag je leeg laten, maar laat de komma's staan.
-   - Staat er een komma in je tekst, zet die tekst dan tussen "aanhalingstekens".
-3. Klik op "Commit changes". De website toont de wijziging binnen enkele minuten.
-
-Voorbije momenten verdwijnen vanzelf van de site; je mag ze laten staan of wissen. Is het bestand fout, dan stopt de test in de deploy en blijft de vorige agenda online. Onder Actions zie je dan een rood kruis met de regel die niet klopt.
+Zie `docs/handleiding-team.md`, deel 3. De gewone manier is het portaal op https://zoetgebaar.be/admin. `data/agenda.csv` op GitHub blijft werken als reserve; beide bronnen verschijnen samen op de site.
