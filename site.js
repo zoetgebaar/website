@@ -60,6 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 6000);
   });
 
+  // The copyright year follows the visitor's clock, so it changes by itself on 1 January.
+  // The HTML keeps a year as fallback for visitors without JavaScript.
+  document.querySelectorAll?.('[data-year]').forEach(el => {
+    if (el.dataset && 'year' in el.dataset) el.textContent = String(new Date().getFullYear());
+  });
+
   // Partner logos only appear once their file has been added to assets/.
   document.querySelectorAll?.('img[data-optional-logo]').forEach(img => {
     const show = () => { if (img.naturalWidth) img.hidden = false; };
