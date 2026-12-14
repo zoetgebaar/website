@@ -56,7 +56,7 @@ Without the SMTP secrets the site is still deployed; the forms then answer that 
 
 - `assets/logo.jpg` and `favicon.png`: the ZG logo.
 - `assets/doosje-kerst.jpg` (klein), `assets/doosje-zwart.jpg` (middelgroot), `assets/doosje-roze.jpg` (groot): product photos. Both mixes of a size share the photo.
-- `assets/doosje-jouw-logo.jpg`: box with a “Jouw logo” label, used for the business offer.
+- `assets/doosje-met-logo.jpg`: box with a company logo on the round label (the WebWorx Cabbeke logo as example), used for the business offer.
 - `assets/team.jpg` and `assets/team-aelis.jpg`, `assets/team-aylien.jpg`, `assets/team-shaunie.jpg`: team photos.
 
 Local HTML links and script/style URLs carry a release version (`?v=…`). Bump it across all HTML files and `tests/` when releasing.
