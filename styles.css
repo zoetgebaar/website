@@ -303,6 +303,12 @@ fieldset legend { margin-bottom: 12px; padding: 0; }
 .socials svg { width: 19px; height: 19px; }
 .footer-bottom a { color: var(--on-ink); text-decoration: underline; text-underline-offset: 3px; }
 .footer-bottom a:hover { color: var(--gold); }
+/* "WebWorx Cabbeke": the colours of the WebWorx logo, lightened for the dark footer, glide slowly through the name. */
+.footer-bottom a.credit { background: linear-gradient(90deg, #d9b8ff, #8fc3f5, #ff7aa8, #ff9a85, #d9b8ff) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 600; text-decoration: none; animation: credit-shift 6s linear infinite; }
+.footer-bottom a.credit:hover, .footer-bottom a.credit:focus-visible { animation-duration: 2s; }
+@keyframes credit-shift { to { background-position: 150% 0; } }
+@media (prefers-reduced-motion: reduce) { .footer-bottom a.credit { animation: none; } }
+@media (forced-colors: active) { .footer-bottom a.credit { color: LinkText; -webkit-text-fill-color: LinkText; background: none; } }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; border-top: 1px solid #f7f0e526; padding-block: 22px; font-size: 14px; color: var(--on-ink-soft); }
 
 /* Motion setup: hidden only while GSAP is about to reveal it */
