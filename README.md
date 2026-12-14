@@ -49,7 +49,7 @@ Without the SMTP secrets the site is still deployed; the forms then answer that 
 
 ## Motion
 
-`motion.js` uses GSAP 3.15 (vendored in `assets/vendor`: core, ScrollTrigger, SplitText, Flip). Headings rise line by line (`data-split`), blocks fade up (`data-reveal`), images open like a curtain (`data-clip`) with light parallax (`data-parallax`), the marquee runs at a calm, constant pace, and buttons lean towards the pointer. An inline script in `<head>` only adds `.has-motion` when the visitor does not prefer reduced motion and removes it again if GSAP does not start, so content is never stuck hidden.
+`motion.js` uses GSAP 3.15 (vendored in `assets/vendor`: core, ScrollTrigger, SplitText, Flip). Headings rise line by line (`data-split`), blocks fade up (`data-reveal`), images open like a curtain (`data-clip`) with light parallax (`data-parallax`), and the marquee runs at a calm, constant pace. Buttons do not follow the pointer: on hover they only change colour and the arrow nudges, which keeps them calm and predictable. An inline script in `<head>` only adds `.has-motion` when the visitor does not prefer reduced motion and removes it again if GSAP does not start, so content is never stuck hidden.
 
 ## Assets
 

@@ -87,25 +87,10 @@
     });
   }
 
-  // Buttons lean gently towards the pointer.
-  function magnetic() {
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    $$('.btn').forEach(btn => {
-      const x = gsap.quickTo(btn, 'x', {duration: .5, ease: 'power3.out'});
-      const y = gsap.quickTo(btn, 'y', {duration: .5, ease: 'power3.out'});
-      btn.addEventListener('pointermove', e => {
-        const r = btn.getBoundingClientRect();
-        x((e.clientX - r.left - r.width / 2) * .22);
-        y((e.clientY - r.top - r.height / 2) * .3);
-      });
-      btn.addEventListener('pointerleave', () => { x(0); y(0); });
-    });
-  }
-
   const fontsReady = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise(r => setTimeout(r, 1200))]);
   const start = () => fontsReady.then(() => {
     try {
-      heroIntro(); reveals(); clips(); marquees(); magnetic();
+      heroIntro(); reveals(); clips(); marquees();
       window.addEventListener('load', () => ScrollTrigger.refresh());
     } catch (error) {
       console.error(error);
