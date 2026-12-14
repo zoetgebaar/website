@@ -135,10 +135,10 @@ p { color: var(--ink-soft); text-wrap: pretty; }
 .agenda-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-strong); }
 .agenda-item { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 260px); gap: 24px 40px; align-items: center; padding: 30px 8px; border-top: 1px solid var(--line-strong); transition: background .4s var(--ease); }
 .agenda-item:hover { background: #fffaf380; }
-.agenda-date { display: flex; align-items: baseline; gap: 10px; }
+.agenda-date { display: flex; align-items: center; gap: 12px; }
 .agenda-day { min-width: 1.15em; font-family: 'DM Serif Display', Georgia, serif; font-size: 58px; line-height: .9; color: var(--ink); }
-.agenda-month { font-size: 15px; line-height: 1.3; color: var(--ink-soft); }
-.agenda-month strong { display: block; color: var(--ink); font-weight: 600; }
+.agenda-month { display: flex; flex-direction: column; font-size: 15px; line-height: 1.3; color: var(--ink-soft); }
+.agenda-month strong { color: var(--ink); font-weight: 600; }
 .agenda-item h3 { font-size: clamp(24px, 2.2vw, 30px); }
 .agenda-item .agenda-place { margin-top: 6px; font-size: 16px; }
 .agenda-time { font-size: 16px; color: var(--ink); text-align: right; }

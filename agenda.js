@@ -71,8 +71,9 @@
       const date = document.createElement('div'); date.className = 'agenda-date';
       const d = document.createElement('span'); d.className = 'agenda-day'; d.textContent = day.format(e.start);
       const m = document.createElement('span'); m.className = 'agenda-month';
+      const wd = document.createElement('span'); wd.textContent = weekday.format(e.start);
       const strong = document.createElement('strong'); strong.textContent = month.format(e.start);
-      m.append(strong, document.createTextNode(weekday.format(e.start)));
+      m.append(wd, strong);
       date.append(d, m);
       const info = document.createElement('div');
       const h = document.createElement('h3'); h.textContent = e.title;
