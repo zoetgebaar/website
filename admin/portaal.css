@@ -54,3 +54,27 @@ input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var
   .moment-form { grid-template-columns: 1fr; }
   .knoppen .btn { min-height: 44px; padding: 0 18px; }
 }
+
+.tabs { display: flex; gap: 6px; }
+.tabs a { padding: 8px 16px; border-radius: 100px; color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+.tabs a:hover { background: var(--line); }
+.tabs a[aria-current] { background: var(--ink); color: var(--paper); }
+.intro p { margin: 0; }
+.fotos { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.foto { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px 32px; align-items: start; scroll-margin-top: 20px; }
+.foto h2 { margin-bottom: 4px; }
+.huidig { display: block; width: 100%; height: auto; border-radius: 12px; }
+.kies { position: relative; margin: 0; }
+.kies input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.kies:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fout { margin-top: 14px; }
+.bijsnijden { margin-top: 20px; max-width: 360px; }
+.bijsnijden canvas { display: block; width: 100%; height: auto; border-radius: 12px; cursor: grab; touch-action: none; }
+.bijsnijden canvas:active { cursor: grabbing; }
+.bijsnijden .hint { margin: 8px 0 14px; font-size: 15px; }
+.bijsnijden input[type=range] { min-height: 32px; padding: 0; border: 0; background: none; accent-color: var(--accent-deep); }
+.bijsnijden .acties { margin-top: 14px; }
+.tekstknop { margin-top: 16px; padding: 4px 0; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+.tekstknop:hover { color: var(--ink); }
+[hidden] { display: none !important; }
+@media (max-width: 560px) { .foto { grid-template-columns: 1fr; } .huidig { max-width: 200px; } }

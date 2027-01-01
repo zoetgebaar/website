@@ -75,6 +75,10 @@ Aelis:nog-een-ander-wachtwoord
 
 The workflow hashes the passwords (bcrypt) into `api/portaal-accounts.php`, which is never committed. Passwords need at least 10 characters. To reset a password, change the secret and run the workflow again (Actions > Website naar Enhance > Run workflow). The portal sends `noindex`, uses a CSRF token on every form, a Strict session cookie that expires after 12 hours, and blocks an IP address for 15 minutes after 8 failed logins.
 
+### Photos
+
+`admin/fotos.php` lets the team replace the photos listed in `api/foto-store.php`. The browser crops and shrinks the photo to the exact size (`admin/fotos.js`); the server only accepts a JPEG of that size and stores it in `portaal-data/fotos/`. Pages load these photos through `api/foto.php?f=<name>`, which shows the replacement or else the original in `assets/`; if PHP is unavailable, `onerror` falls back to `assets/`. A replacement always wins: changing the file in `assets/` is not visible until the team restores the original. Shared login code lives in `admin/start.php`.
+
 ## Voor het team: de agenda aanpassen
 
 Zie `docs/handleiding-team.md`, deel 3. De gewone manier is het portaal op https://zoetgebaar.be/admin. `data/agenda.csv` op GitHub blijft werken als reserve; beide bronnen verschijnen samen op de site.

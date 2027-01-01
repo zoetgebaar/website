@@ -59,13 +59,20 @@ Goed om te weten:
 - Staat er een komma in je tekst, zoals "Wintercircus, Gent", zet die tekst dan tussen "aanhalingstekens".
 - Klopt er iets niet in het bestand, dan gaat de wijziging niet online en blijft de vorige agenda staan. Onder **Actions** zie je dan een rood kruis. Klik erop: de melding zegt welke regel je moet nakijken.
 
-## 4. Wat na 31 december?
+## 4. Foto's vervangen
 
-De Warmste Week loopt tot 31 december. Daarna gaat Zoet Gebaar verder voor Kom op tegen Kanker. Laat Rune begin januari weten of jullie dan het volgende willen:
+1. Log in op https://zoetgebaar.be/admin en klik bovenaan op **Foto's**.
+2. Klik bij de foto die je wilt vervangen op **Andere foto kiezen**. Dat kan ook op je gsm.
+3. Sleep de foto op haar plaats en zoom in als dat nodig is. Wat je in het kader ziet, komt op de website.
+4. Klik op **Op de website zetten**. De foto staat meteen online, overal waar ze gebruikt wordt.
 
-- de balk bovenaan ("Ten voordele van De Warmste Week") aanpassen;
-- het Valentijnsaanbod naar voren schuiven.
+Goed om te weten:
 
-## 5. Teksten, prijzen of foto's wijzigen
+- Je kunt de foto's van de drie doosjes, het doosje met bedrijfslogo, de groepsfoto en de drie portretten vervangen.
+- Gebruik een scherpe foto, liefst rechtstreeks van je gsm en niet doorgestuurd via WhatsApp.
+- Spijt? Met **Oorspronkelijke foto terugzetten** komt de foto van voordien terug.
+- De foto van bijvoorbeeld het kleine doosje is op alle pagina's dezelfde. Je hoeft ze maar een keer te vervangen.
 
-Stuur een mail naar Rune met wat er moet veranderen. Bij foto's stuur je het bestand mee.
+## 5. Teksten of prijzen wijzigen
+
+Stuur een mail naar Rune met wat er moet veranderen.

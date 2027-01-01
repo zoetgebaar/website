@@ -6,7 +6,7 @@
   const key = 'zoet-gebaar-wishlist-v2';
   const legacyKey = 'zoet-gebaar-wishlist-v1';
   const legacyOrder = ['klein-gewoon', 'klein-zonder-gelatine', 'middel-gewoon', 'middel-zonder-gelatine', 'groot-gewoon', 'groot-zonder-gelatine'];
-  const photo = {klein: 'assets/doosje-kerst.jpg', middel: 'assets/doosje-zwart.jpg', groot: 'assets/doosje-roze.jpg'};
+  const photo = {klein: 'doosje-kerst', middel: 'doosje-zwart', groot: 'doosje-roze'};
   let all = [];
   let saved = [];
   let sending = false;
@@ -58,7 +58,7 @@
     $('order-form').hidden = products.length === 0;
     products.forEach(p => {
       const row = document.createElement('div'); row.className = 'order-product';
-      const image = document.createElement('img'); image.src = photo[p.size]; image.alt = '';
+      const image = document.createElement('img'); image.onerror = () => { image.onerror = null; image.src = `assets/${photo[p.size]}.jpg`; }; image.src = `api/foto.php?f=${photo[p.size]}`; image.alt = '';
       const info = document.createElement('div');
       const name = document.createElement('h3'); name.textContent = p.name;
       const variant = document.createElement('span'); variant.className = 'variant'; variant.textContent = `${ZoetContent.mixLabel(p)}, ${p.weightGrams} gram`;

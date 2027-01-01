@@ -6,6 +6,7 @@ declare(strict_types=1);
 $dir = sys_get_temp_dir() . '/zg-portaal-test-' . bin2hex(random_bytes(4));
 putenv('ZG_PORTAAL_DATA=' . $dir);
 require __DIR__ . '/../api/agenda-store.php';
+require __DIR__ . '/../api/foto-store.php';
 
 $failures = 0;
 function check(bool $ok, string $what): void
@@ -41,6 +42,20 @@ $public = upcomingMoments();
 check(array_column($public, 'wat') === ['Loopt nog', 'Later'], 'the public feed shows only moments that have not ended');
 check(!array_key_exists('door', $public[0]) && !array_key_exists('id', $public[0]), 'the public feed leaves out who entered it');
 check(is_file($dir . '/.htaccess'), 'the data folder is closed to the web');
+
+foreach (FOTOS as $name => $foto) {
+    $size = @getimagesize(__DIR__ . '/../assets/' . $name . '.jpg');
+    check($size && $size[0] === $foto['breed'] && $size[1] === $foto['hoog'], "the original of $name has the size the portal uses");
+}
+$pages = implode('', array_map('file_get_contents', glob(__DIR__ . '/../*.html')));
+preg_match_all('/foto\.php\?f=([a-z-]+)/', $pages, $used);
+check(array_diff(array_keys(FOTOS), $used[1]) === [] && array_diff($used[1], array_keys(FOTOS)) === [], 'every photo in the portal is used on the site, and the other way round');
+check(saveFoto('../config', __FILE__) !== null, 'an unknown photo name is refused');
+check(saveFoto('team', __FILE__) !== null, 'a file that is not a photo is refused');
+check(saveFoto('team', __DIR__ . '/../assets/team-aelis.jpg') !== null, 'a photo of the wrong size is refused');
+check(saveFoto('doosje-kerst', __DIR__ . '/../assets/doosje-zwart.jpg') === null && fotoFile('doosje-kerst') === fotoOverride('doosje-kerst'), 'a replacement is saved and shown');
+check(restoreFoto('doosje-kerst') && fotoFile('doosje-kerst') !== fotoOverride('doosje-kerst'), 'the original comes back');
+@rmdir($dir . '/fotos');
 
 array_map('unlink', array_filter(glob($dir . '/{,.}*', GLOB_BRACE) ?: [], 'is_file'));
 @rmdir($dir);
